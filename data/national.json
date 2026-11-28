@@ -1,0 +1,52 @@
+[
+    {
+        "info": {
+            "id": "easter",
+            "name": "Páscoa",
+            "description": "É uma data designada a celebração judaica da libertação do povo hebreu do Egito e a principal festa cristã, que comemora a ressurreição de Jesus Cristo.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "easter_offset",
+            "offset": 0
+        }
+    },
+    {
+        "info": {
+            "id": "goodfriday",
+            "name": "Paixão de Cristo",
+            "description": "É uma data religiosa cristã que recorda a crucificação e a morte de Jesus Cristo, integrando a Semana Santa e o Tríduo Pascal.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "easter_offset",
+            "offset": -2
+        }
+    },
+    {
+        "info": {
+            "id": "mothersday",
+            "name": "Dia das Mães",
+            "description": "",
+            "type": "commemorative"
+        },
+        "date_rule": {
+            "type": "weekday",
+            "month": 5,
+            "weekday": 0,
+            "occurrence": 2
+        }
+    },
+    {
+        "info": {
+            "id": "universalfellowship",
+            "name": "Confraternização Universal",
+            "description": "",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "01-01"
+        }
+    }
+]

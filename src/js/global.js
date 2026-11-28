@@ -1,4 +1,9 @@
-export function elemCreate(m, o, t) {
+/**
+ * Cria elementos a partir de descritores e os guarda no registro `o`.
+ * Cada descritor contém a chave do pai, a tag e, opcionalmente,
+ * propriedades e o método usado para anexar o elemento.
+ */
+export function createElements(m, o, t) {
     for(const e in m) {
         o[e] = document.createElement(m[e][1]);
         if(m[e][2]) {
