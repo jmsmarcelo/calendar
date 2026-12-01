@@ -61,6 +61,11 @@ async function holidaysCreate(target, year, code = 'bra') {
         if(createListeners) {
             target[d].addEventListener('mouseenter', () => {
                 target[d].append(tooltips[d]);
+
+                const rect = tooltips[d].getBoundingClientRect();
+                if(rect.left < 0) {
+                    tooltips[d].style.left = `calc(50% + ${-rect.left}px)`;
+                }
             });
             target[d].addEventListener('mouseleave', () => {
                 tooltips[d].remove();
