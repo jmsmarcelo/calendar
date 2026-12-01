@@ -24,37 +24,32 @@ td {
     text-align: center;
 }
 
+
 .holiday, .optional, .commemorative {
     font-weight: 900;
     cursor: pointer;
 }
 
-.holiday:hover , .optional:hover, .commemorative:hover {
+.holiday:hover, .optional:hover, .commemorative:hover {
     background-color: rgba(243, 230, 214, 0.3);
     border-radius: 5px;
 }
 
-.commemorative {
-    color: #2563EB
-}
+.holiday { color: #dc2626; }
+.optional { color: #d97706; }
+.commemorative { color: #2563eb; }
 
-.optional {
-    color: #D97706;
-}
-
-.holiday {
-    color: #DC2626;
-}
-
+/* Balão */
 .tooltip {
     position: absolute;
-    width: max-content;
     top: 100%;
     left: 50%;
     transform: translateX(-50%);
     z-index: 10;
-    padding: 3px ;
+    box-sizing: border-box;
     width: max-content;
+    max-width: min(95vw, 500px);
+    padding: 3px;
     background: #fff;
     border: 1px solid #ddd;
     border-radius: 6px;
@@ -63,18 +58,19 @@ td {
     font-size: 14px;
 }
 
+/* Grupos de abrangência */
 .tooltip > div {
     position: relative;
     box-sizing: border-box;
-    padding: 2px 140px 4px 2px;
+    padding: 2px 80px 4px 2px;
 }
 
 .tooltip > div + div {
     border-top: 1px solid #eee;
 }
 
-/* Selo de abrangência */
-.tooltip > div::before {
+/* Selos de abrangência */
+.tooltip > div::after {
     position: absolute;
     top: 50%;
     right: 2px;
@@ -84,61 +80,61 @@ td {
     color: #fff;
     font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
 }
-.tooltip .national::before {
+
+.tooltip .national::after {
     content: "Nacional";
     background: #2563eb;
 }
-.tooltip .state::before {
+
+.tooltip .state::after {
     content: "Estadual";
     background: #7c3aed;
 }
-.tooltip .municipal::before {
+
+.tooltip .municipal::after {
     content: "Municipal";
     background: #059669;
 }
 
+/* Nome do evento e selo de classificação */
 .tooltip span {
-    position: relative;
-    display: block;
-    padding:  2px 3px;
-    width: max-content;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    box-sizing: border-box;
+    width: 100%;
     max-width: 328px;
-}
-
-.tooltip span.holiday {
-    color: #dc2626;
-}
-.tooltip span.optional {
-    color: #d97706;
-}
-.tooltip span.commemorative {
-    color: #2563eb;
+    padding: 2px 3px;
+    position: relative;
 }
 
 /* Selos de classificação */
-.tooltip span::before {
-    position: absolute;
-    display: inline-block;
-    right: 0;
-    margin-left: 8px;
+.tooltip span::after {
+    position: static;
+    flex-shrink: 0;
+    margin-left: auto;
     padding: 3px 6px;
     border-radius: 12px;
     color: #fff;
     font-size: 10px;
     font-weight: 700;
-    top: 50%;
-    transform: translate(100%, -50%);
+    white-space: nowrap;
 }
-.tooltip span.holiday::before {
+
+.tooltip span.holiday::after {
     content: "Feriado";
     background: #dc2626;
 }
-.tooltip span.optional::before {
+
+.tooltip span.optional::after {
     content: "Facultativo";
     background: #d97706;
 }
-.tooltip span.commemorative::before {
+
+.tooltip span.commemorative::after {
     content: "Comemorativo";
     background: #2563eb;
 }

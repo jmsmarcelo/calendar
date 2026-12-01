@@ -64,12 +64,14 @@ async function holidaysCreate(target, year, code = 'bra') {
 
                 tooltips[d].style.left = '50%';
                 const rect = tooltips[d].getBoundingClientRect();
+                const viewport = window.visualViewport;
+                const right = viewport.offsetLeft + viewport.width;
+
                 if(rect.left < 0) {
                     tooltips[d].style.left = `calc(50% + ${-rect.left}px)`;
-                } else if(rect.right > window.innerWidth) {
-                    tooltips[d].style.left = `calc(50% - ${rect.right - window.innerWidth + 15}px)`;
+                } else if(rect.right > right) {
+                    tooltips[d].style.left = `calc(50% - ${rect.right - right}px)`;
                 }
-                console.log(rect.right, window.innerWidth);
             });
             target[d].addEventListener('mouseleave', () => {
                 tooltips[d].remove();
