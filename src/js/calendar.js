@@ -18,7 +18,7 @@ export function daysInMonth(year, month) {
     return monthSizes[month] + (month == 1 && isLeapYear(year));
 }
 
-function dayOfYear(year, month, day) {
+export function dayOfYear(year, month, day) {
     let days = day + (month > 1 && isLeapYear(year));
 
     for(let i = 0; i < month; i++) {
@@ -26,6 +26,14 @@ function dayOfYear(year, month, day) {
     }
 
     return days;
+}
+
+// Converte um ordinal de dia iniciado em 1 para [índice do mês, dia do mês].
+export function dateFromDayOfYear(year, day) {
+    let month = 0;
+    while(day > daysInMonth(year, month)) day -= daysInMonth(year, month++);
+    
+    return [month, day];
 }
 
 // Converte uma data em quantidade de dias desde o início do calendário gregoriano.

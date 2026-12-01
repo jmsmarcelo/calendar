@@ -6,6 +6,12 @@ main {
     gap: 0.5rem;
 }
 
+section {
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    padding: 0.4rem;
+}
+
 table {
     width: 100%;
     height: auto;
@@ -18,10 +24,122 @@ td {
     text-align: center;
 }
 
-section {
-    border: 1px solid #ccc;
-    border-radius: 0.5rem;
-    padding: 0.4rem;
+.holiday, .optional, .commemorative {
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.holiday:hover , .optional:hover, .commemorative:hover {
+    background-color: rgba(243, 230, 214, 0.3);
+    border-radius: 5px;
+}
+
+.commemorative {
+    color: #2563EB
+}
+
+.optional {
+    color: #D97706;
+}
+
+.holiday {
+    color: #DC2626;
+}
+
+.tooltip {
+    position: absolute;
+    width: max-content;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    padding: 3px ;
+    width: max-content;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 3px 10px #0003;
+    text-align: left;
+    font-size: 14px;
+}
+
+.tooltip > div {
+    position: relative;
+    box-sizing: border-box;
+    padding: 2px 140px 4px 2px;
+}
+
+.tooltip > div + div {
+    border-top: 1px solid #eee;
+}
+
+/* Selo de abrangência */
+.tooltip > div::before {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+    padding: 3px 7px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+.tooltip .national::before {
+    content: "Nacional";
+    background: #2563eb;
+}
+.tooltip .state::before {
+    content: "Estadual";
+    background: #7c3aed;
+}
+.tooltip .municipal::before {
+    content: "Municipal";
+    background: #059669;
+}
+
+.tooltip span {
+    position: relative;
+    display: block;
+    padding:  2px 3px;
+    width: max-content;
+}
+
+.tooltip span.holiday {
+    color: #dc2626;
+}
+.tooltip span.optional {
+    color: #d97706;
+}
+.tooltip span.commemorative {
+    color: #2563eb;
+}
+
+/* Selos de classificação */
+.tooltip span::before {
+    position: absolute;
+    display: inline-block;
+    right: 0;
+    margin-left: 8px;
+    padding: 3px 6px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    vertical-align: middle;
+    transform: translateX(100%);
+}
+.tooltip span.holiday::before {
+    content: "Feriado";
+    background: #dc2626;
+}
+.tooltip span.optional::before {
+    content: "Facultativo";
+    background: #d97706;
+}
+.tooltip span.commemorative::before {
+    content: "Comemorativo";
+    background: #2563eb;
 }
 
 @media (max-width: 900px) {

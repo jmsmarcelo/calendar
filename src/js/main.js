@@ -8,5 +8,3 @@ createElements({
 
 let date = new Date();
 calendarCreate(calendar, date.getFullYear());
-
-console.log(Infinity);

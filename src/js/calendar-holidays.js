@@ -1,16 +1,16 @@
-import { weekdayOfDate, daysInMonth } from "./calendar.js";
+import { weekdayOfDate, daysInMonth, dayOfYear, dateFromDayOfYear } from "./calendar.js";
 
 let easterDate;
 
-export async function getHolidays(year, code = null) {
+export async function getHolidays(year, code = 'bra') {
     let path = 'data/';
     const event = {holidays: []};
 
-    if(typeof easterDate === 'undefined' || easterDate.getFullYear() !== year) {
+    if(typeof easterDate === 'undefined' || easterDate[0] !== year) {
         easterDate = calculateEaster(year);
     }
 
-    if(code === null) {
+    if(code === 'bra') {
         event.scope = 'national';
         path += 'national.json';
     } else if(/^[a-z]{2}$/.test(code)) {
@@ -28,21 +28,26 @@ export async function getHolidays(year, code = null) {
         if(r.status >= 400) {
             return Promise.reject(r.status);
         }
+        let date;
         for(const holiday of await r.json()) {
             if(holiday.date_rule.type === 'fixed') {
-                let date = holiday.date_rule.date.split('-');
-                holiday.info.date = [Number(date[0]) - 1, Number(date[1])];
+                date = holiday.date_rule.date.split('-').map(Number);
+                date[0]--;
             } else if(holiday.date_rule.type === 'easter_offset') {
-                let date = new Date(easterDate);
-                date.setDate(date.getDate() + holiday.date_rule.offset);
-                holiday.info.date = [date.getMonth(), date.getDate()];
+                date = dateFromDayOfYear(year, easterDate[3] + holiday.date_rule.offset);
             } else if(holiday.date_rule.type === 'weekday') {
-                holiday.info.date = [
+                date = [
                     holiday.date_rule.month - 1,
                     calculateWeekday(year, holiday.date_rule.month - 1, holiday.date_rule.weekday, holiday.date_rule.occurrence)
                 ];
             }
-            event.holidays.push(holiday.info);
+            // Agrupa eventos que caem na mesma célula do calendário.
+            const key = `m${date[0]}d${date[1]}`;
+            if(event.holidays[key]) {
+                event.holidays[key].push(holiday.info);
+            } else {
+                event.holidays[key] = [holiday.info];
+            }
         }
         return event;
     } catch(err) {
@@ -68,7 +73,7 @@ function calculateEaster(year) {
     const month = Math.floor((h + l - 7 * m + 114) / 31);
     const day = ((h + l - 7 * m + 114) % 31) + 1;
 
-    return new Date(year, month - 1, day);
+    return [year, month, day, dayOfYear(year, month - 1, day)];
 }
 
 // occurrence positivo conta do início do mês; negativo conta de trás para frente.

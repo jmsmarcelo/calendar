@@ -1,0 +1,14 @@
+[
+    {
+        "info": {
+            "id": "ro-creation",
+            "name": "Criação e Instalação do Estado de Rondônia",
+            "description": "Data magna de Rondônia, instituída como feriado civil estadual para celebrar a criação e instalação do estado.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "01-04"
+        }
+    }
+]

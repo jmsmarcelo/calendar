@@ -1,0 +1,14 @@
+[
+    {
+        "info": {
+            "id": "pvh-installation",
+            "name": "Instalação do Município de Porto Velho",
+            "description": "Data comemorativa da instalação do Município de Porto Velho, também associada ao Dia de São Francisco de Sales.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "01-24"
+        }
+    }
+]

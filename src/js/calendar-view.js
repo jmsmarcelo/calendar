@@ -20,6 +20,48 @@ function weekdayCreate(target, month) {
     createElements(map, target);
 }
 
+// Cache de eventos organizado por ano, data, abrangência e código regional.
+const data = {};
+const tooltips = {};
+
+async function holidaysCreate(target, year, code = 'bra') {
+    const {scope, holidays} = await getHolidays(year, code);
+    
+    for(const d in holidays) {
+        data[year] ??= {};
+        data[year][d] ??= {};
+        data[year][d][scope] ??= {};
+        data[year][d][scope][code] = holidays[d];
+    }
+
+    // Recompõe os balões com todas as abrangências carregadas até agora.
+    for(const d in data[year]) {
+        const o = {};
+        const m = {'tooltip': ['parent', 'div', [['classList', `tooltip`]]]};
+
+        for(const s in data[year][d]) {
+            m[s] = ['tooltip', 'div', [['classList', s]]];
+            for(const c in data[year][d][s]) {
+                for(const h of data[year][d][s][c]) {
+                    target[d].classList.add(h.type);
+                    m[h.id] = [s, 'span', [['classList', h.type], ['textContent', h.name]]];
+                }
+            }
+        }
+
+        if(tooltips[d]) tooltips[d].remove();
+        createElements(m, o);
+        tooltips[d] = o.tooltip;
+
+        target[d].addEventListener('mouseenter', () => {
+            target[d].append(o['tooltip']);
+        });
+        target[d].addEventListener('mouseleave', () => {
+            target[d].removeChild(o['tooltip']);
+        });
+    }
+}
+
 export async function calendarCreate(target, year) {
     let weekday = weekdayOfDate(year, 0, 1);
 
@@ -53,4 +95,7 @@ export async function calendarCreate(target, year) {
         weekday %= 7;
         createElements(map, target);
     }
+    await holidaysCreate(target, year);
+    await holidaysCreate(target, year, 'ro');
+    await holidaysCreate(target, year, '1100205');
 }

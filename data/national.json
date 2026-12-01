@@ -13,7 +13,7 @@
     },
     {
         "info": {
-            "id": "goodfriday",
+            "id": "good-friday",
             "name": "Paixão de Cristo",
             "description": "É uma data religiosa cristã que recorda a crucificação e a morte de Jesus Cristo, integrando a Semana Santa e o Tríduo Pascal.",
             "type": "holiday"
@@ -25,7 +25,7 @@
     },
     {
         "info": {
-            "id": "mothersday",
+            "id": "mothers-day",
             "name": "Dia das Mães",
             "description": "",
             "type": "commemorative"
@@ -39,7 +39,7 @@
     },
     {
         "info": {
-            "id": "universalfellowship",
+            "id": "universal-fellowship",
             "name": "Confraternização Universal",
             "description": "",
             "type": "holiday"

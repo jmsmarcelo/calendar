@@ -1,22 +1,22 @@
 # Como adicionar feriados e eventos
 
-Este guia explica como incluir eventos nos arquivos JSON do calendário. Os nomes e as descrições são exibidos ao usuário e devem ficar em português. Os identificadores e os valores usados pela lógica devem seguir os padrões em inglês descritos abaixo.
+Este guia explica como incluir eventos nos arquivos JSON do calendário. Nomes e descrições são exibidos ao usuário em português. Identificadores e valores usados pela lógica devem seguir os padrões em inglês.
 
 ## Escolha o arquivo
 
-Adicione cada evento ao arquivo correspondente à sua abrangência:
+Adicione o evento ao arquivo da abrangência correspondente:
 
-| Abrangência | Arquivo |
-| --- | --- |
-| Nacional | `data/national.json` |
-| Estadual | `data/state/{uf}.json`, usando a sigla em letras minúsculas, por exemplo `data/state/ro.json` |
-| Municipal | `data/municipal/{codigo-ibge}.json`, usando o código IBGE de sete dígitos, por exemplo `data/municipal/1100205.json` |
+| Abrangência | Código usado pela aplicação | Arquivo |
+| --- | --- | --- |
+| Nacional | `bra` | `data/national.json` |
+| Estadual | Sigla em letras minúsculas, por exemplo `ro` | `data/state/ro.json` |
+| Municipal | Código IBGE de sete dígitos, por exemplo `1100205` | `data/municipal/1100205.json` |
 
-Se o arquivo estadual ou municipal ainda não existir, crie-o como um array JSON. A pasta e o arquivo devem seguir os caminhos acima.
+Se o arquivo estadual ou municipal ainda não existir, crie-o como um array JSON. Mantenha os arquivos nas pastas indicadas.
 
 ## Formato de um evento
 
-Cada arquivo contém um array de eventos. Cada evento tem os dados apresentados ao usuário em `info` e a regra de cálculo em `date_rule`:
+Cada arquivo contém um array de eventos. Cada evento tem os dados de exibição em `info` e a regra de cálculo em `date_rule`:
 
 ```json
 {
@@ -35,12 +35,12 @@ Cada arquivo contém um array de eventos. Cada evento tem os dados apresentados 
 
 Campos de `info`:
 
-- `id`: identificador estável, único para o mesmo evento em todas as abrangências. Use inglês e `kebab-case`, por exemplo `good-friday`. O mesmo evento nacional, estadual ou municipal deve conservar o mesmo `id` para permitir a consolidação futura.
+- `id`: identificador estável em inglês e `kebab-case`, por exemplo `good-friday`. Use o mesmo `id` para o mesmo evento em diferentes abrangências, para permitir a consolidação futura. Eventos distintos na mesma data devem ter identificadores distintos.
 - `name`: nome exibido no calendário, em português.
-- `description`: descrição exibida ao usuário. Use uma string vazia (`""`) se não houver descrição.
-- `type`: classificação do evento. Os valores aceitos são `holiday`, `optional` e `commemorative`. Essa classificação é independente da regra de data.
+- `description`: descrição em português; use `""` se não houver descrição.
+- `type`: classificação do evento. Os valores aceitos são `holiday`, `optional` e `commemorative`. A classificação é independente da regra de data.
 
-Não adicione `info.date` ao JSON. O programa calcula essa propriedade a partir de `date_rule`.
+Não adicione uma data calculada ao JSON. A aplicação calcula a data com base em `date_rule` e agrupa eventos pela chave do dia, como `m0d1`.
 
 ## Regras de data
 
@@ -83,20 +83,20 @@ Informe o mês, o dia da semana e a ocorrência:
 }
 ```
 
-- `month`: mês de `1` a `12` (`1` = janeiro, `12` = dezembro). A aplicação converte esse valor para o índice interno.
+- `month`: número do mês de `1` a `12` (`1` = janeiro, `12` = dezembro).
 - `weekday`: índice do dia da semana (`0` = domingo, `6` = sábado).
-- `occurrence`: positivo conta a partir do início do mês; negativo conta a partir do fim. Por exemplo, `2` significa a segunda ocorrência e `-1`, a última. Não use `0`.
+- `occurrence`: valor positivo conta do início do mês; valor negativo conta de trás para frente. Por exemplo, `2` é a segunda ocorrência e `-1` é a última. Não use `0`.
 
-O exemplo representa o segundo domingo de maio. A data calculada é guardada internamente como `[4, 10]`, isto é, índice `4` (maio) e dia `10`.
+O exemplo representa o segundo domingo de maio.
 
 ## Adicionar o evento ao arquivo
 
-Inclua o objeto no array, separando-o dos demais por vírgula. Não deixe vírgula depois do último evento. Preserve os eventos existentes e use um `id` próprio para cada evento diferente, mesmo quando dois eventos ocorrerem na mesma data.
+Inclua o objeto no array, separando-o dos demais por vírgula e sem vírgula após o último evento. Preserve os eventos existentes. Eventos diferentes que ocorram na mesma data devem ser mantidos como objetos separados.
 
 Antes de concluir, confira se:
 
 1. O arquivo corresponde à abrangência e usa o código correto.
 2. O JSON é válido e todas as chaves e strings usam aspas duplas.
-3. `type` e `date_rule.type` usam um dos valores documentados.
-4. O mês, o dia da semana e o formato da data seguem os índices e formatos deste guia.
-5. O mesmo evento conserva o mesmo `id` nos arquivos de diferentes abrangências.
+3. `type` e `date_rule.type` usam os valores documentados.
+4. A regra da data segue os formatos e índices deste guia.
+5. O mesmo evento mantém seu `id` entre abrangências, e eventos diferentes têm `id`s diferentes.
