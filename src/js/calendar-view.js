@@ -49,16 +49,23 @@ async function holidaysCreate(target, year, code = 'bra') {
             }
         }
 
-        if(tooltips[d]) tooltips[d].remove();
+        let createListeners = true
+        if(tooltips[d]) {
+            tooltips[d].remove();
+            delete tooltips[d];
+            createListeners = false;
+        }
         createElements(m, o);
         tooltips[d] = o.tooltip;
 
-        target[d].addEventListener('mouseenter', () => {
-            target[d].append(o['tooltip']);
-        });
-        target[d].addEventListener('mouseleave', () => {
-            target[d].removeChild(o['tooltip']);
-        });
+        if(createListeners) {
+            target[d].addEventListener('mouseenter', () => {
+                target[d].append(tooltips[d]);
+            });
+            target[d].addEventListener('mouseleave', () => {
+                tooltips[d].remove();
+            });
+        }
     }
 }
 
