@@ -103,6 +103,7 @@ td {
     display: block;
     padding:  2px 3px;
     width: max-content;
+    max-width: 328px;
 }
 
 .tooltip span.holiday {
@@ -126,8 +127,8 @@ td {
     color: #fff;
     font-size: 10px;
     font-weight: 700;
-    vertical-align: middle;
-    transform: translateX(100%);
+    top: 50%;
+    transform: translate(100%, -50%);
 }
 .tooltip span.holiday::before {
     content: "Feriado";
