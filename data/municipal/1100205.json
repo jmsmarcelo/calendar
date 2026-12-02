@@ -1,3 +1,4 @@
+
 [
     {
         "info": {
@@ -9,6 +10,42 @@
         "date_rule": {
             "type": "fixed",
             "date": "01-24"
+        }
+    },
+    {
+        "info": {
+            "id": "good-friday",
+            "name": "Paixão de Cristo",
+            "description": "Feriado religioso municipal que recorda a crucificação e a morte de Jesus Cristo.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "easter_offset",
+            "offset": -2
+        }
+    },
+    {
+        "info": {
+            "id": "our-lady-of-auxiliadora",
+            "name": "Nossa Senhora Auxiliadora",
+            "description": "Celebração de Nossa Senhora Auxiliadora, padroeira do Município de Porto Velho.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "05-24"
+        }
+    },
+    {
+        "info": {
+            "id": "pvh-creation",
+            "name": "Criação do Município de Porto Velho",
+            "description": "Data de criação do Município de Porto Velho, associada à celebração de Santa Terezinha do Menino Jesus.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "10-02"
         }
     }
 ]

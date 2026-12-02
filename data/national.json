@@ -1,10 +1,11 @@
+
 [
     {
         "info": {
             "id": "easter",
             "name": "Páscoa",
-            "description": "É uma data designada a celebração judaica da libertação do povo hebreu do Egito e a principal festa cristã, que comemora a ressurreição de Jesus Cristo.",
-            "type": "holiday"
+            "description": "Celebração cristã da ressurreição de Jesus Cristo, realizada no domingo seguinte à primeira lua cheia após o equinócio de março.",
+            "type": "commemorative"
         },
         "date_rule": {
             "type": "easter_offset",
@@ -13,21 +14,81 @@
     },
     {
         "info": {
-            "id": "good-friday",
-            "name": "Paixão de Cristo",
-            "description": "É uma data religiosa cristã que recorda a crucificação e a morte de Jesus Cristo, integrando a Semana Santa e o Tríduo Pascal.",
-            "type": "holiday"
+            "id": "carnival-monday",
+            "name": "Segunda-feira de Carnaval",
+            "description": "Dia de ponto facultativo tradicionalmente observado durante o período de Carnaval.",
+            "type": "optional"
         },
         "date_rule": {
             "type": "easter_offset",
-            "offset": -2
+            "offset": -48
+        }
+    },
+    {
+        "info": {
+            "id": "carnival-tuesday",
+            "name": "Terça-feira de Carnaval",
+            "description": "Dia de ponto facultativo tradicionalmente observado durante o período de Carnaval.",
+            "type": "optional"
+        },
+        "date_rule": {
+            "type": "easter_offset",
+            "offset": -47
+        }
+    },
+    {
+        "info": {
+            "id": "ash-wednesday",
+            "name": "Quarta-feira de Cinzas",
+            "description": "Data cristã que marca o início da Quaresma. O expediente público pode ser facultativo apenas durante parte do dia.",
+            "type": "optional"
+        },
+        "date_rule": {
+            "type": "easter_offset",
+            "offset": -46
+        }
+    },
+    {
+        "info": {
+            "id": "universal-fellowship",
+            "name": "Confraternização Universal",
+            "description": "Celebração do início de um novo ano, observada em 1º de janeiro.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "01-01"
+        }
+    },
+    {
+        "info": {
+            "id": "tiradentes",
+            "name": "Tiradentes",
+            "description": "Data cívica em homenagem a Joaquim José da Silva Xavier, mártir da Inconfidência Mineira.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "04-21"
+        }
+    },
+    {
+        "info": {
+            "id": "labor-day",
+            "name": "Dia Mundial do Trabalho",
+            "description": "Data dedicada à celebração e à valorização dos trabalhadores.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "05-01"
         }
     },
     {
         "info": {
             "id": "mothers-day",
             "name": "Dia das Mães",
-            "description": "",
+            "description": "Data comemorativa dedicada à homenagem às mães e às figuras maternas.",
             "type": "commemorative"
         },
         "date_rule": {
@@ -39,14 +100,86 @@
     },
     {
         "info": {
-            "id": "universal-fellowship",
-            "name": "Confraternização Universal",
-            "description": "",
+            "id": "corpus-christi",
+            "name": "Corpus Christi",
+            "description": "Celebração cristã católica da Eucaristia, tradicionalmente observada como ponto facultativo na administração pública federal.",
+            "type": "optional"
+        },
+        "date_rule": {
+            "type": "easter_offset",
+            "offset": 60
+        }
+    },
+    {
+        "info": {
+            "id": "independence-day",
+            "name": "Independência do Brasil",
+            "description": "Data cívica que celebra a declaração da independência do Brasil, em 1822.",
             "type": "holiday"
         },
         "date_rule": {
             "type": "fixed",
-            "date": "01-01"
+            "date": "09-07"
+        }
+    },
+    {
+        "info": {
+            "id": "our-lady-of-aparecida",
+            "name": "Nossa Senhora Aparecida",
+            "description": "Celebração de Nossa Senhora Aparecida, padroeira do Brasil.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "10-12"
+        }
+    },
+    {
+        "info": {
+            "id": "all-souls-day",
+            "name": "Finados",
+            "description": "Data dedicada à memória e à homenagem às pessoas falecidas.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "11-02"
+        }
+    },
+    {
+        "info": {
+            "id": "republic-proclamation",
+            "name": "Proclamação da República",
+            "description": "Data cívica que celebra a proclamação da República brasileira, em 1889.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "11-15"
+        }
+    },
+    {
+        "info": {
+            "id": "black-consciousness-day",
+            "name": "Dia Nacional de Zumbi e da Consciência Negra",
+            "description": "Data dedicada à memória de Zumbi dos Palmares e à reflexão sobre a história, a cultura e a luta da população negra no Brasil.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "11-20"
+        }
+    },
+    {
+        "info": {
+            "id": "christmas",
+            "name": "Natal",
+            "description": "Celebração cristã do nascimento de Jesus Cristo.",
+            "type": "holiday"
+        },
+        "date_rule": {
+            "type": "fixed",
+            "date": "12-25"
         }
     }
 ]

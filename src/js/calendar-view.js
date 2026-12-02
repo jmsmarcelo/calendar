@@ -44,7 +44,7 @@ async function holidaysCreate(target, year, code = 'bra') {
             for(const c in data[year][d][s]) {
                 for(const h of data[year][d][s][c]) {
                     target[d].classList.add(h.type);
-                    m[h.id] = [s, 'span', [['classList', h.type], ['textContent', h.name]]];
+                    m[`${s}${h.id}`] = [s, 'span', [['classList', h.type], ['textContent', h.name]]];
                 }
             }
         }
