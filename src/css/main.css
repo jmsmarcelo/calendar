@@ -28,11 +28,11 @@ td {
 .holiday, .optional, .commemorative {
     font-weight: 900;
     cursor: pointer;
+    border-radius: 5px;
 }
 
 .holiday:hover, .optional:hover, .commemorative:hover {
     background-color: rgba(243, 230, 214, 0.3);
-    border-radius: 5px;
 }
 
 .holiday { color: #dc2626; }

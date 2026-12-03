@@ -2,25 +2,12 @@ import { weekdayOfDate, daysInMonth, dayOfYear, dateFromDayOfYear } from "./cale
 
 let easterDate;
 
-export async function getHolidays(year, code = 'bra') {
-    let path = 'data/';
-    const event = {holidays: []};
+export async function getHolidays(year, code) {
+    let path = `data/${code}.json`;
+    const holidays = {};
 
     if(typeof easterDate === 'undefined' || easterDate[0] !== year) {
         easterDate = calculateEaster(year);
-    }
-
-    if(code === 'bra') {
-        event.scope = 'national';
-        path += 'national.json';
-    } else if(/^[a-z]{2}$/.test(code)) {
-        event.scope = 'state';
-        path += `state/${code}.json`;
-    } else if(/^\d{7}$/.test(code)) {
-        event.scope = 'municipal';
-        path += `municipal/${code}.json`;
-    } else {
-        return Promise.reject('Invalid region code');
     }
 
     try {
@@ -28,8 +15,8 @@ export async function getHolidays(year, code = 'bra') {
         if(r.status >= 400) {
             return Promise.reject(r.status);
         }
-        let date;
         for(const holiday of await r.json()) {
+            let date;
             if(holiday.date_rule.type === 'fixed') {
                 date = holiday.date_rule.date.split('-').map(Number);
                 date[0]--;
@@ -41,15 +28,9 @@ export async function getHolidays(year, code = 'bra') {
                     calculateWeekday(year, holiday.date_rule.month - 1, holiday.date_rule.weekday, holiday.date_rule.occurrence)
                 ];
             }
-            // Agrupa eventos que caem na mesma célula do calendário.
-            const key = `m${date[0]}d${date[1]}`;
-            if(event.holidays[key]) {
-                event.holidays[key].push(holiday.info);
-            } else {
-                event.holidays[key] = [holiday.info];
-            }
+            (holidays[`m${date[0]}d${date[1]}`] ??= []).push(holiday.info);
         }
-        return event;
+        return holidays;
     } catch(err) {
         return Promise.reject(err);
     }

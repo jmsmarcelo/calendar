@@ -14,18 +14,6 @@
     },
     {
         "info": {
-            "id": "good-friday",
-            "name": "Paixão de Cristo",
-            "description": "Feriado religioso municipal que recorda a crucificação e a morte de Jesus Cristo.",
-            "type": "holiday"
-        },
-        "date_rule": {
-            "type": "easter_offset",
-            "offset": -2
-        }
-    },
-    {
-        "info": {
             "id": "our-lady-of-auxiliadora",
             "name": "Nossa Senhora Auxiliadora",
             "description": "Celebração de Nossa Senhora Auxiliadora, padroeira do Município de Porto Velho.",

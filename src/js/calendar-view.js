@@ -20,67 +20,58 @@ function weekdayCreate(target, month) {
     createElements(map, target);
 }
 
-// Cache de eventos organizado por ano, data, abrangência e código regional.
+// Cache de eventos organizado por ano e código regional.
 const data = {};
-const tooltips = {};
-
-async function holidaysCreate(target, year, code = 'bra') {
-    const {scope, holidays} = await getHolidays(year, code);
-    
-    for(const d in holidays) {
-        data[year] ??= {};
-        data[year][d] ??= {};
-        data[year][d][scope] ??= {};
-        data[year][d][scope][code] = holidays[d];
+let tooltip = {};
+const state = {
+    'year': 2026,
+    'scopes': {
+        'national': 'bra',
+        'state': null,
+        'municipal': null
     }
+};
 
-    // Recompõe os balões com todas as abrangências carregadas até agora.
-    for(const d in data[year]) {
-        const o = {};
-        const m = {'tooltip': ['parent', 'div', [['classList', `tooltip`]]]};
+function createTooltip(target, key) {
+    let created = false;
+    const m = {'tooltip': [key, 'div', [['classList', 'tooltip']]]};
+    for(const s in state.scopes) {
+        const code = state.scopes[s];
+        if(!code || data[state.year]?.[code]?.[key] === undefined) continue;
+        m[`${key}${s}`] = ['tooltip', 'div', [['classList', s]]];
+        for(const h of data[state.year][code][key]) {
+            m[`${key}${s}${h.id}`] = [`${key}${s}`, 'span', [['classList', h.type], ['textContent', h.name]]];
+            created ||= true;
+        }
+    }
+    if(created) createElements(m, tooltip, target[key]);
+    return created;
+}
 
-        for(const s in data[year][d]) {
-            m[s] = ['tooltip', 'div', [['classList', s]]];
-            for(const c in data[year][d][s]) {
-                for(const h of data[year][d][s][c]) {
-                    target[d].classList.add(h.type);
-                    m[`${s}${h.id}`] = [s, 'span', [['classList', h.type], ['textContent', h.name]]];
-                }
+async function loadHolidays(target, code = 'bra') {
+    data[state.year] ??= {};
+    data[state.year][code] ??= await getHolidays(state.year, code);
+
+    for(const kd in data[state.year][code]) {
+        for(const h of data[state.year][code][kd]) {
+            target[kd].classList.add(h.type);
+        }
+    }
+}
+function cleanHolidays(target) {
+    for(const s in state.scopes) {
+        const code = state.scopes[s];
+        for(const kd in data[state.year][code]) {
+            for(const h of data[state.year][code][kd]) {
+                target[kd].classList.remove(h.type);
             }
-        }
-
-        let createListeners = true
-        if(tooltips[d]) {
-            tooltips[d].remove();
-            delete tooltips[d];
-            createListeners = false;
-        }
-        createElements(m, o);
-        tooltips[d] = o.tooltip;
-
-        if(createListeners) {
-            target[d].addEventListener('mouseenter', () => {
-                target[d].append(tooltips[d]);
-
-                tooltips[d].style.left = '50%';
-                const rect = tooltips[d].getBoundingClientRect();
-                const viewport = window.visualViewport;
-                const right = viewport.offsetLeft + viewport.width;
-
-                if(rect.left < 0) {
-                    tooltips[d].style.left = `calc(50% + ${-rect.left}px)`;
-                } else if(rect.right > right) {
-                    tooltips[d].style.left = `calc(50% - ${rect.right - right}px)`;
-                }
-            });
-            target[d].addEventListener('mouseleave', () => {
-                tooltips[d].remove();
-            });
         }
     }
 }
 
 export async function calendarCreate(target, year) {
+    state.year = year;
+
     let weekday = weekdayOfDate(year, 0, 1);
 
     for(let monthIdx = 0; monthIdx < 12; monthIdx++) {
@@ -105,7 +96,33 @@ export async function calendarCreate(target, year) {
                     dayPrint = ' ';
                     dayId = `m${monthIdx}c${count++}`;
                 }
-                map[dayId] = [weekId, 'td', [['textContent', dayPrint]]];
+                const d = dayId;
+                map[dayId] = [
+                    weekId, 'td', [
+                        ['textContent', dayPrint],
+                        ['onmouseenter', () => {
+                            if(createTooltip(target, d)) {
+
+                                // corrigir posição do balão
+                                
+                                tooltip['tooltip'].style.left = '50%';
+                                const rect = tooltip['tooltip'].getBoundingClientRect();
+                                const viewport = window.visualViewport;
+                                const right = viewport.offsetLeft + viewport.width;
+
+                                if(rect.left < 0) {
+                                    tooltip['tooltip'].style.left = `calc(50% + ${-rect.left}px)`;
+                                } else if(rect.right > right) {
+                                    tooltip['tooltip'].style.left = `calc(50% - ${rect.right - right}px)`;
+                                }
+                            }
+                        }],
+                        ['onmouseleave', () => {
+                            tooltip['tooltip']?.remove();
+                            tooltip = {};
+                        }]
+                    ]
+                ];
             }
             wId++;
         }
@@ -113,7 +130,9 @@ export async function calendarCreate(target, year) {
         weekday %= 7;
         createElements(map, target);
     }
-    await holidaysCreate(target, year);
-    await holidaysCreate(target, year, 'ro');
-    await holidaysCreate(target, year, '1100205');
+    await loadHolidays(target);
+    state.scopes.state = 'bra-ro';
+    await loadHolidays(target, 'bra-ro');
+    state.scopes.municipal = 'bra-ro-1100205';
+    await loadHolidays(target, 'bra-ro-1100205');
 }
