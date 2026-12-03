@@ -1,3 +1,9 @@
+nav {
+    display: flex;
+    max-width: 960px;
+    margin-inline: auto;
+}
+
 main {
     display: grid;
     max-width: 960px;
@@ -6,7 +12,7 @@ main {
     gap: 0.5rem;
 }
 
-section {
+main section {
     border: 1px solid #ccc;
     border-radius: 0.5rem;
     padding: 0.4rem;
@@ -22,17 +28,37 @@ table {
 td {
     position: relative;
     text-align: center;
+    border-radius: 5px;
 }
 
 
 .holiday, .optional, .commemorative {
     font-weight: 900;
-    cursor: pointer;
-    border-radius: 5px;
+    cursor: default;
 }
 
 .holiday:hover, .optional:hover, .commemorative:hover {
     background-color: rgba(243, 230, 214, 0.3);
+}
+
+.today {
+    cursor: default;
+    background: #b5ffda;
+}
+.today:hover::after {
+    position: absolute;
+    content: "Hoje";
+    color: #019c6b;
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, -100%);
+    border-radius: 5px 5px 5px 0px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #fff;
+    border: 1px solid #ddd;
+    box-shadow: 0 3px 10px #0003;
 }
 
 .holiday { color: #dc2626; }

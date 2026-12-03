@@ -3,8 +3,12 @@ import { calendarCreate } from "./calendar-view.js";
 
 const calendar = {'body': document.body};
 createElements({
+    'header': ['body', 'header'],
+    'nav': ['header', 'nav'],
+    'info': ['nav', 'section'],
+    'infoYear': ['info', 'span'],
+    'set': ['nav', 'section'], 
     'calendar': ['body', 'main']
 }, calendar);
 
-let date = new Date();
-calendarCreate(calendar, date.getFullYear());
+calendarCreate(calendar);

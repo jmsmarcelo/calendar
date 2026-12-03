@@ -24,9 +24,13 @@ function weekdayCreate(target, month) {
 const data = {};
 let tooltip = {};
 const state = {
-    'year': 2026,
     'scopes': {
         'national': 'bra',
+        'state': null,
+        'municipal': null
+    },
+    info: {
+        'year': 2026,
         'state': null,
         'municipal': null
     }
@@ -37,9 +41,9 @@ function createTooltip(target, key) {
     const m = {'tooltip': [key, 'div', [['classList', 'tooltip']]]};
     for(const s in state.scopes) {
         const code = state.scopes[s];
-        if(!code || data[state.year]?.[code]?.[key] === undefined) continue;
+        if(!code || data[state.info.year]?.[code]?.[key] === undefined) continue;
         m[`${key}${s}`] = ['tooltip', 'div', [['classList', s]]];
-        for(const h of data[state.year][code][key]) {
+        for(const h of data[state.info.year][code][key]) {
             m[`${key}${s}${h.id}`] = [`${key}${s}`, 'span', [['classList', h.type], ['textContent', h.name]]];
             created ||= true;
         }
@@ -49,11 +53,11 @@ function createTooltip(target, key) {
 }
 
 async function loadHolidays(target, code = 'bra') {
-    data[state.year] ??= {};
-    data[state.year][code] ??= await getHolidays(state.year, code);
+    data[state.info.year] ??= {};
+    data[state.info.year][code] ??= await getHolidays(state.info.year, code);
 
-    for(const kd in data[state.year][code]) {
-        for(const h of data[state.year][code][kd]) {
+    for(const kd in data[state.info.year][code]) {
+        for(const h of data[state.info.year][code][kd]) {
             target[kd].classList.add(h.type);
         }
     }
@@ -61,24 +65,31 @@ async function loadHolidays(target, code = 'bra') {
 function cleanHolidays(target) {
     for(const s in state.scopes) {
         const code = state.scopes[s];
-        for(const kd in data[state.year][code]) {
-            for(const h of data[state.year][code][kd]) {
+        for(const kd in data[state.info.year][code]) {
+            for(const h of data[state.info.year][code][kd]) {
                 target[kd].classList.remove(h.type);
             }
         }
     }
 }
 
-export async function calendarCreate(target, year) {
-    state.year = year;
+function setToday(target) {
+    const today = new Date();
+    if(state.info.year !== today.getFullYear()) return;
+    const key = `m${today.getMonth()}d${today.getDate()}`;
+    target[key].classList.add('today');
+}
 
-    let weekday = weekdayOfDate(year, 0, 1);
+export async function calendarCreate(target) {
+    target.infoYear.textContent = state.info.year ??= new Date().getFullYear();
+
+    let weekday = weekdayOfDate(state.info.year, 0, 1);
 
     for(let monthIdx = 0; monthIdx < 12; monthIdx++) {
         monthCreate(target, monthIdx);
         weekdayCreate(target, monthIdx);
 
-        const days = daysInMonth(year, monthIdx);
+        const days = daysInMonth(state.info.year, monthIdx);
         let count = 1;
         let day = 1;
         let wId = 0;
@@ -130,6 +141,7 @@ export async function calendarCreate(target, year) {
         weekday %= 7;
         createElements(map, target);
     }
+    setToday(target);
     await loadHolidays(target);
     state.scopes.state = 'bra-ro';
     await loadHolidays(target, 'bra-ro');
