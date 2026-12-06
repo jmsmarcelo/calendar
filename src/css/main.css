@@ -1,15 +1,29 @@
+body {
+    margin: 0;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    color: #fff;
+    background: #263b50;
+    padding: 7px;
+    margin-bottom: 8px;
+    z-index: 20;
+}
+
 nav {
     display: flex;
     max-width: 960px;
     margin-inline: auto;
     justify-content: space-between;
-    margin-bottom: 8px;
 }
 
 nav section {
     display: flex;
     gap: 8px;
     font-size: 18px;
+    font-weight: 700;
 }
 
 nav select {
@@ -22,22 +36,39 @@ main {
     margin-inline: auto;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.5rem;
+    padding: 0 5px;
 }
 
 main section {
     border: 1px solid #ccc;
     border-radius: 0.5rem;
-    padding: 0.4rem;
-    scroll-margin-top: 8px;
+    scroll-margin-top: 43px;
     user-select: none;
 }
 
-table {
+main table {
     width: 100%;
     height: auto;
     align-self: start;
     border-spacing: 0;
 }
+
+main table > tr > th {
+    color: #fff;
+    background: #3e6286;
+    font-size: 80%;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+main table > tr:first-child > th:first-child {
+    border-radius: 6px 6px 0 0;
+}
+
+main table > :nth-child(2) > th {
+    font-size: 70%;
+}
+
 
 td {
     position: relative;
