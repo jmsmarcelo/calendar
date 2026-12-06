@@ -2,6 +2,18 @@ nav {
     display: flex;
     max-width: 960px;
     margin-inline: auto;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+nav section {
+    display: flex;
+    gap: 8px;
+    font-size: 18px;
+}
+
+nav select {
+    min-width: 150px;
 }
 
 main {
@@ -16,6 +28,8 @@ main section {
     border: 1px solid #ccc;
     border-radius: 0.5rem;
     padding: 0.4rem;
+    scroll-margin-top: 8px;
+    user-select: none;
 }
 
 table {
@@ -52,7 +66,7 @@ td {
     left: 50%;
     top: 0;
     transform: translate(-50%, -100%);
-    border-radius: 5px 5px 5px 0px;
+    border-radius: 5px;
     padding: 3px 7px;
     font-size: 12px;
     font-weight: 700;
@@ -175,7 +189,7 @@ td {
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 750px) {
     main {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -185,7 +199,7 @@ td {
     }
 }
 
-@media (max-width: 500px) {
+@media (max-width: 620px) {
     main {
         grid-template-columns: 1fr;
     }

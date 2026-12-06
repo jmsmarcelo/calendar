@@ -22,17 +22,19 @@ function weekdayCreate(target, month) {
 
 // Cache de eventos organizado por ano e código regional.
 const data = {};
+
 let tooltip = {};
-const state = {
-    'scopes': {
-        'national': 'bra',
-        'state': null,
-        'municipal': null
+
+const state = JSON.parse(localStorage.getItem('state')) ?? {
+    "scopes": {
+        "national": "bra",
+        "state": null,
+        "municipal": null
     },
-    info: {
-        'year': 2026,
-        'state': null,
-        'municipal': null
+    "info": {
+        "year": null,
+        "state": null,
+        "municipal": null
     }
 };
 
@@ -53,6 +55,8 @@ function createTooltip(target, key) {
 }
 
 async function loadHolidays(target, code = 'bra') {
+    if(code === null) return;
+
     data[state.info.year] ??= {};
     data[state.info.year][code] ??= await getHolidays(state.info.year, code);
 
@@ -62,11 +66,13 @@ async function loadHolidays(target, code = 'bra') {
         }
     }
 }
-function cleanHolidays(target) {
+async function cleanHolidays(target) {
     for(const s in state.scopes) {
         const code = state.scopes[s];
-        for(const kd in data[state.info.year][code]) {
-            for(const h of data[state.info.year][code][kd]) {
+        const holidays = data[state.info.year]?.[code] ?? {};
+
+        for(const kd in holidays) {
+            for(const h of holidays[kd]) {
                 target[kd].classList.remove(h.type);
             }
         }
@@ -76,13 +82,146 @@ function cleanHolidays(target) {
 function setToday(target) {
     const today = new Date();
     if(state.info.year !== today.getFullYear()) return;
-    const key = `m${today.getMonth()}d${today.getDate()}`;
-    target[key].classList.add('today');
+    target[`m${today.getMonth()}d${today.getDate()}`].classList.add('today');
+    target[`s${today.getMonth()}`].scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+
+let dataSetState = null;
+const dataSetMunicipal = {};
+
+export async function controlCreate(target) {
+    state.info.year = new Date().getFullYear();
+
+    await createElements({
+        'nav': ['header', 'nav'],
+        'info': ['nav', 'section'],
+        'infoYear': ['info', 'span'],
+        'set': ['nav', 'section'],
+        'setState': ['set', 'select'],
+        'optState': ['setState', 'option']
+    }, target);
+
+    target.infoYear.textContent = state.info.year;
+
+    dataSetMunicipal[state.info.year] ??= {};
+
+    const o = {'setState': target['setState']};
+    target.setState.onfocus = async () => {
+        const res = await fetch(`data/${state.scopes.national}-state.json`);
+        if(!res.ok) throw new Error(res.status);
+        dataSetState = await res.json();
+        
+        const m = {};
+        for(const s in dataSetState) {
+            m[`opt${state.scopes.national}-${s}`] = ['setState', 'option', [['value', `${state.scopes.national}-${s}`], ['textContent', dataSetState[s]]]];
+        }
+
+        await createElements(m, o);
+
+        if(target.optState.textContent !== 'ESTADOS') {
+            target.optState.remove();
+        }
+
+        target.setState.onfocus = null;
+    }
+
+    target.setState.onchange = async () => {
+        await createMunicipal(target);
+        target.optState.remove();
+
+        await setState(target);
+
+        target.setState.onchange = async () => {
+            await cleanHolidays(target);
+
+            state.scopes.municipal = null;
+            state.info.municipal = null;
+
+            await loadHolidays(target);
+
+            await setState(target);
+
+            target.setMunicipal.textContent = '';
+            target.setMunicipal.append(target.optMunicipal);
+            target.optMunicipal.textContent = 'MUNICÍPIOS';
+            target.optMunicipal.value = '';
+        };
+    }
+
+    target.optState.textContent = state.info.state ?? 'ESTADOS';
+    target.optState.value = state.scopes.state ?? '';
+    
+    if(target.optState.textContent !== 'ESTADOS') {
+        await createMunicipal(target);
+        target.optMunicipal.textContent = state.info.municipal ?? 'MUNICÍPIOS';
+        target.optMunicipal.value = state.scopes.municipal ?? '';
+    }
+}
+
+async function setState(target) {
+    const selected = target.setState.selectedOptions[0];
+
+    state.info.state = selected?.textContent ?? null;
+    state.scopes.state = selected?.value || null;
+
+    await loadHolidays(target, state.scopes.state);
+    
+    localStorage.setItem('state', JSON.stringify(state));
+}
+
+async function createMunicipal(target) {
+    await createElements({
+            'setMunicipal': ['set', 'select'],
+            'optMunicipal': ['setMunicipal', 'option', [['value', ''], ['textContent', 'MUNICÍPIOS']]]
+    }, target);
+
+    target.setMunicipal.onfocus = async () => {
+        await loadMunicipal(target);
+
+        if(target.optMunicipal.textContent !== 'MUNICÍPIOS') {
+            target.optMunicipal.remove();
+        }
+
+        target.setMunicipal.onfocus = null;
+    }
+
+    target.setMunicipal.onchange = async () => {
+        target.optMunicipal.remove();
+
+        await setMunicipal(target);
+        target.setMunicipal.onchange = async () => await setMunicipal(target);
+    }
+}
+
+async function loadMunicipal(target) {
+    const o = {'setMunicipal': target.setMunicipal};
+    const m = {};
+    const k = `${state.scopes.state}-municipal`;
+    if(!dataSetMunicipal[state.info.year]?.[k]) {
+        const res = await fetch(`data/${k}.json`);
+        if(!res.ok) throw new Error(res.status);
+
+        dataSetMunicipal[state.info.year][k] = await res.json();
+    }
+    for(const km in dataSetMunicipal[state.info.year]?.[k] ?? {}) {
+        m[`opt${state.scopes.state}-${km}`] = ['setMunicipal', 'option', [['value', `${state.scopes.state}-${km}`], ['textContent', dataSetMunicipal[state.info.year][k][km]]]];
+    }
+    await createElements(m, o);
+}
+
+async function setMunicipal(target) {
+    const selected = target.setMunicipal.selectedOptions[0];
+
+    state.info.municipal = selected?.textContent ?? null;
+    state.scopes.municipal = selected?.value || null;
+    await loadHolidays(target, state.scopes.municipal);
+    localStorage.setItem('state', JSON.stringify(state));
 }
 
 export async function calendarCreate(target) {
-    target.infoYear.textContent = state.info.year ??= new Date().getFullYear();
-
     let weekday = weekdayOfDate(state.info.year, 0, 1);
 
     for(let monthIdx = 0; monthIdx < 12; monthIdx++) {
@@ -116,7 +255,6 @@ export async function calendarCreate(target) {
 
                                 // corrigir posição do balão
                                 
-                                tooltip['tooltip'].style.left = '50%';
                                 const rect = tooltip['tooltip'].getBoundingClientRect();
                                 const viewport = window.visualViewport;
                                 const right = viewport.offsetLeft + viewport.width;
@@ -139,12 +277,11 @@ export async function calendarCreate(target) {
         }
         weekday += days;
         weekday %= 7;
-        createElements(map, target);
+        await createElements(map, target);
     }
     setToday(target);
     await loadHolidays(target);
-    state.scopes.state = 'bra-ro';
-    await loadHolidays(target, 'bra-ro');
-    state.scopes.municipal = 'bra-ro-1100205';
-    await loadHolidays(target, 'bra-ro-1100205');
+
+    if(state.scopes.state) await loadHolidays(target, state.scopes.state);
+    if(state.scopes.municipal) await loadHolidays(target, state.scopes.municipal);
 }
