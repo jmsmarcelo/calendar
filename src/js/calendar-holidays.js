@@ -54,6 +54,7 @@ function calculateEaster(year) {
     const month = Math.floor((h + l - 7 * m + 114) / 31);
     const day = ((h + l - 7 * m + 114) % 31) + 1;
 
+    // Retorna [ano, mês de 1 a 12, dia do mês, ordinal do dia no ano].
     return [year, month, day, dayOfYear(year, month - 1, day)];
 }
 

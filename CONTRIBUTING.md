@@ -1,22 +1,29 @@
 # Como adicionar feriados e eventos
 
-Este guia explica como incluir eventos nos arquivos JSON do calendário. Nomes e descrições são exibidos ao usuário em português. Identificadores e valores usados pela lógica devem seguir os padrões em inglês.
+Este guia explica como incluir dados nos arquivos JSON. Nomes e descrições são exibidos ao usuário em português. Identificadores e valores usados pela lógica ficam em inglês.
 
-## Escolha o arquivo
+## Arquivos de localização
 
-Adicione o evento ao arquivo da abrangência correspondente:
+Os arquivos de localização são objetos JSON que associam códigos a nomes:
 
-| Abrangência | Código usado pela aplicação | Arquivo |
-| --- | --- | --- |
-| Nacional | `bra` | `data/national.json` |
-| Estadual | Sigla em letras minúsculas, por exemplo `ro` | `data/state/ro.json` |
-| Municipal | Código IBGE de sete dígitos, por exemplo `1100205` | `data/municipal/1100205.json` |
+- `data/bra-state.json`: sigla estadual em letras minúsculas para nome do estado. Exemplo: `"ro": "Rondônia"`.
+- `data/bra-{uf}-municipal.json`: código IBGE de sete dígitos para nome do município. Exemplo: `"1100205": "Porto Velho"` em `data/bra-ro-municipal.json`.
 
-Se o arquivo estadual ou municipal ainda não existir, crie-o como um array JSON. Mantenha os arquivos nas pastas indicadas.
+Para adicionar uma UF, inclua sua sigla e nome em `bra-state.json` e crie `data/bra-{uf}.json` como um array de eventos. Para disponibilizar municípios, crie `data/bra-{uf}-municipal.json` e um arquivo de eventos para cada código municipal: `data/bra-{uf}-{codigo-ibge}.json`.
 
-## Formato de um evento
+Os códigos de UF usados nos nomes dos arquivos e pelos controles devem ser minúsculos. O código municipal deve conter sete dígitos.
 
-Cada arquivo contém um array de eventos. Cada evento tem os dados de exibição em `info` e a regra de cálculo em `date_rule`:
+## Arquivos de eventos
+
+Use estes caminhos:
+
+| Abrangência | Arquivo de eventos |
+| --- | --- |
+| Nacional | `data/bra.json` |
+| Estadual | `data/bra-{uf}.json`, por exemplo `data/bra-ro.json` |
+| Municipal | `data/bra-{uf}-{codigo-ibge}.json`, por exemplo `data/bra-ro-1100205.json` |
+
+Cada arquivo contém um array JSON de eventos. Um evento tem os dados de exibição em `info` e a regra de data em `date_rule`:
 
 ```json
 {
@@ -35,18 +42,18 @@ Cada arquivo contém um array de eventos. Cada evento tem os dados de exibição
 
 Campos de `info`:
 
-- `id`: identificador estável em inglês e `kebab-case`, por exemplo `good-friday`. Use o mesmo `id` para o mesmo evento em diferentes abrangências, para permitir a consolidação futura. Eventos distintos na mesma data devem ter identificadores distintos.
+- `id`: identificador estável em inglês e `kebab-case`, como `good-friday`. ~~Use o mesmo `id` para o mesmo evento em diferentes abrangências, para permitir a consolidação futura.~~ Eventos distintos na mesma data devem ter IDs diferentes.
 - `name`: nome exibido no calendário, em português.
 - `description`: descrição em português; use `""` se não houver descrição.
-- `type`: classificação do evento. Os valores aceitos são `holiday`, `optional` e `commemorative`. A classificação é independente da regra de data.
+- `type`: classificação independente da regra de data. Use `holiday`, `optional` ou `commemorative`.
 
-Não adicione uma data calculada ao JSON. A aplicação calcula a data com base em `date_rule` e agrupa eventos pela chave do dia, como `m0d1`.
+Não escreva no JSON a data calculada. A aplicação calcula a data com base em `date_rule` e agrupa os eventos em uma chave de célula, por exemplo `m0d1`.
 
 ## Regras de data
 
 ### Data fixa (`fixed`)
 
-Use `MM-DD`, com mês e dia preenchidos com dois dígitos:
+Use `MM-DD`, sempre com dois dígitos para mês e dia:
 
 ```json
 "date_rule": {
@@ -59,7 +66,7 @@ Esse exemplo representa 21 de abril.
 
 ### Deslocamento da Páscoa (`easter_offset`)
 
-Use um número inteiro de dias em relação à Páscoa: negativo para datas anteriores, zero para a própria Páscoa e positivo para datas posteriores.
+Use um deslocamento inteiro em dias: negativo para uma data anterior à Páscoa, zero para a própria Páscoa e positivo para uma data posterior.
 
 ```json
 "date_rule": {
@@ -83,20 +90,17 @@ Informe o mês, o dia da semana e a ocorrência:
 }
 ```
 
-- `month`: número do mês de `1` a `12` (`1` = janeiro, `12` = dezembro).
-- `weekday`: índice do dia da semana (`0` = domingo, `6` = sábado).
-- `occurrence`: valor positivo conta do início do mês; valor negativo conta de trás para frente. Por exemplo, `2` é a segunda ocorrência e `-1` é a última. Não use `0`.
+- `month`: número de `1` a `12` (`1` = janeiro, `12` = dezembro).
+- `weekday`: índice de `0` a `6` (`0` = domingo, `6` = sábado).
+- `occurrence`: valor positivo conta do início do mês; valor negativo conta de trás para frente. `2` é a segunda ocorrência e `-1` é a última. Não use `0`.
 
 O exemplo representa o segundo domingo de maio.
 
-## Adicionar o evento ao arquivo
+## Conferência antes de contribuir
 
-Inclua o objeto no array, separando-o dos demais por vírgula e sem vírgula após o último evento. Preserve os eventos existentes. Eventos diferentes que ocorram na mesma data devem ser mantidos como objetos separados.
-
-Antes de concluir, confira se:
-
-1. O arquivo corresponde à abrangência e usa o código correto.
-2. O JSON é válido e todas as chaves e strings usam aspas duplas.
-3. `type` e `date_rule.type` usam os valores documentados.
-4. A regra da data segue os formatos e índices deste guia.
-5. O mesmo evento mantém seu `id` entre abrangências, e eventos diferentes têm `id`s diferentes.
+1. Coloque os dados no arquivo da abrangência correta e use o código esperado nos nomes dos arquivos.
+2. Mantenha os arquivos de localização como objetos JSON e os arquivos de eventos como arrays JSON.
+3. Confira a sintaxe JSON: aspas duplas nas chaves e strings, vírgulas entre entradas e sem vírgula após a última.
+4. Use os valores documentados para `type` e `date_rule.type`.
+5. Preserve eventos existentes. Eventos distintos na mesma data devem ser objetos separados, com IDs próprios.
+6. Conserve o mesmo ID para o mesmo evento em diferentes abrangências; a consolidação por ID e precedência ainda está em desenvolvimento.

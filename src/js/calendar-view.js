@@ -25,6 +25,7 @@ const data = {};
 
 let tooltip = {};
 
+// Preferências de abrangência e nomes selecionados persistidas entre visitas.
 const state = JSON.parse(localStorage.getItem('state')) ?? {
     "scopes": {
         "national": "bra",
@@ -38,7 +39,7 @@ const state = JSON.parse(localStorage.getItem('state')) ?? {
     }
 };
 
-function createTooltip(target, key) {
+async function createTooltip(target, key) {
     let created = false;
     const m = {'tooltip': [key, 'div', [['classList', 'tooltip']]]};
     for(const s in state.scopes) {
@@ -50,13 +51,28 @@ function createTooltip(target, key) {
             created ||= true;
         }
     }
-    if(created) createElements(m, tooltip, target[key]);
+    if(created) {
+        target[key].classList.add('hidden');
+        createElements(m, tooltip, target[key]);
+        const rect = tooltip['tooltip'].getBoundingClientRect();
+        const viewport = window.visualViewport;
+        const right = viewport.offsetLeft + viewport.width;
+
+        // Ajusta o balão horizontalmente para mantê-lo dentro da área visível.
+        if(rect.left < 0) {
+            tooltip['tooltip'].style.left = `calc(50% + ${-rect.left}px)`;
+        } else if(rect.right > right) {
+            tooltip['tooltip'].style.left = `calc(50% - ${rect.right - right}px)`;
+        }
+        target[key].classList.remove('hidden');
+    }
     return created;
 }
 
 async function loadHolidays(target, code = 'bra') {
     if(code === null) return;
 
+    // Mantém cada ano e código em cache para evitar novos fetches durante a seleção.
     data[state.info.year] ??= {};
     data[state.info.year][code] ??= await getHolidays(state.info.year, code);
 
@@ -251,20 +267,7 @@ export async function calendarCreate(target) {
                     weekId, 'td', [
                         ['textContent', dayPrint],
                         ['onmouseenter', () => {
-                            if(createTooltip(target, d)) {
-
-                                // corrigir posição do balão
-                                
-                                const rect = tooltip['tooltip'].getBoundingClientRect();
-                                const viewport = window.visualViewport;
-                                const right = viewport.offsetLeft + viewport.width;
-
-                                if(rect.left < 0) {
-                                    tooltip['tooltip'].style.left = `calc(50% + ${-rect.left}px)`;
-                                } else if(rect.right > right) {
-                                    tooltip['tooltip'].style.left = `calc(50% - ${rect.right - right}px)`;
-                                }
-                            }
+                            createTooltip(target, d);
                         }],
                         ['onmouseleave', () => {
                             tooltip['tooltip']?.remove();

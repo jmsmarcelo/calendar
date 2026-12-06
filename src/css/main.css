@@ -1,5 +1,6 @@
 body {
     margin: 0;
+    overflow: scroll;
 }
 
 header {
@@ -208,6 +209,10 @@ td {
 .tooltip span.commemorative::after {
     content: "Comemorativo";
     background: #2563eb;
+}
+
+.hidden {
+    overflow: hidden;
 }
 
 @media (max-width: 900px) {

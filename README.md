@@ -1,16 +1,16 @@
 # Calendar BR
 
-Calendário brasileiro mensal, feito com HTML, CSS e JavaScript nativos. O projeto é estático: não usa servidor próprio, API ou banco de dados.
+Calendário brasileiro mensal feito com HTML, CSS e JavaScript nativos. O projeto é estático: não usa servidor próprio, API ou banco de dados.
 
 ## Estrutura
 
 ```text
 data/
-├── national.json
-├── state/
-│   └── ro.json
-└── municipal/
-    └── 1100205.json
+├── bra.json
+├── bra-state.json
+├── bra-ro.json
+├── bra-ro-municipal.json
+└── bra-ro-1100205.json
 src/
 ├── css/
 │   └── main.css
@@ -22,47 +22,43 @@ src/
     └── main.js
 ```
 
-- `main.js` inicia o calendário para o ano atual.
+- `main.js` cria o cabeçalho, o calendário e os controles de localização.
 - `calendar.js` contém cálculos de datas e nomes de meses e dias da semana.
-- `calendar-view.js` cria as tabelas mensais e monta os balões com os eventos carregados.
-- `calendar-holidays.js` carrega os JSON e calcula as datas dos eventos.
+- `calendar-view.js` monta as tabelas, carrega progressivamente as abrangências e cria os balões.
+- `calendar-holidays.js` carrega os eventos de um arquivo JSON e calcula suas datas.
 - `global.js` contém `createElements()`, helper para criar e anexar elementos HTML.
-- `data/national.json` contém os eventos nacionais; `data/state/` e `data/municipal/` guardam os arquivos regionais.
+- `bra.json` contém eventos nacionais; `bra-state.json` lista estados; `bra-ro.json` contém eventos estaduais de Rondônia; `bra-ro-municipal.json` lista seus municípios; `bra-ro-1100205.json` contém eventos de Porto Velho.
 
 ## Execução
 
-Para desenvolvimento local, abra o projeto por um servidor HTTP estático. O navegador precisa carregar os arquivos JSON com `fetch()`, e módulos JavaScript não funcionam de forma confiável abrindo o HTML diretamente com `file://`.
+Use um servidor HTTP estático para desenvolvimento local. O navegador carrega os módulos JavaScript e os arquivos JSON com `fetch()`, o que não funciona de forma confiável ao abrir o HTML diretamente por `file://`.
 
-## Calendário e referências aos elementos
+## Calendário e controles
 
-O calendário é calculado para o ano recebido por `calendarCreate(target, year)`. Os índices internos de mês começam em zero (`0` = janeiro e `11` = dezembro); os índices de dia da semana também começam em zero (`0` = domingo e `6` = sábado).
+O calendário usa o ano atual. Os índices internos de mês começam em zero (`0` = janeiro, `11` = dezembro); os índices de dia da semana também começam em zero (`0` = domingo, `6` = sábado).
 
-As chaves guardadas em `target` permitem localizar os elementos:
+As chaves do objeto de referências seguem estes padrões:
 
 - `m0`: tabela de janeiro.
 - `m0w0`: primeira linha de datas de janeiro.
 - `m0d1`: célula de 1º de janeiro.
-- `hm0w0`: cabeçalho de domingo de janeiro.
-- `m0c1`, `m0c2` etc.: células vazias usadas para completar as semanas.
+- `hm0w0`: célula de domingo no cabeçalho de janeiro.
+- `m0c1`, `m0c2` etc.: células vazias para completar as semanas.
 
-Os cabeçalhos de cada tabela têm uma linha própria, como `m0thWeekday`.
+Os controles carregam os dados conforme necessário: a lista de estados é carregada ao abrir o seletor; os feriados estaduais, ao selecionar um estado; a lista de municípios, ao abrir o seletor municipal; e os feriados municipais, ao selecionar um município. A seleção e os nomes ficam salvos no `localStorage`, na chave `state`.
 
-## Carregamento dos eventos
+## Códigos e arquivos de dados
 
-`getHolidays(year, code)` recebe o ano e o código da abrangência:
+`getHolidays(year, code)` usa o código para formar o caminho `data/{code}.json`:
 
-- `bra`: nacional, em `data/national.json`.
-- Sigla estadual em letras minúsculas, como `ro`, em `data/state/ro.json`.
-- Código IBGE municipal de sete dígitos, como `1100205`, em `data/municipal/1100205.json`.
+- `bra`: eventos nacionais em `data/bra.json`.
+- `bra-state`: lista de UFs e nomes em `data/bra-state.json`.
+- `bra-{uf}`: eventos do estado, com UF em letras minúsculas, por exemplo `bra-ro`.
+- `bra-{uf}-municipal`: lista de municípios daquele estado, por exemplo `bra-ro-municipal`.
+- `bra-{uf}-{codigo-ibge}`: eventos do município, por exemplo `bra-ro-1100205`.
 
-Atualmente, `calendar-view.js` carrega os dados nacionais, de Rondônia e de Porto Velho em sequência. A seleção dessas abrangências ainda está definida no código, sem controles na interface.
+Cada arquivo de eventos contém um array com objetos `info` e `date_rule`. O módulo calcula a data e agrupa os eventos em chaves de célula, como `m0d1`. A classificação do evento é `holiday`, `optional` ou `commemorative`; a abrangência é `national`, `state` ou `municipal`. Os balões mostram os nomes dos eventos e os dois selos, e aparecem ao passar o mouse sobre um dia marcado.
 
-Os feriados são agrupados por ano, data, abrangência e código regional. Os balões apresentam os eventos separados por abrangência, com um selo de classificação (`holiday`, `optional` ou `commemorative`) e outro de abrangência (`national`, `state` ou `municipal`). A cor do dia segue a ordem definida pelas regras CSS: feriado, facultativo e comemorativo. O balão é exibido ao passar o mouse sobre a data.
+A consolidação de eventos com o mesmo `id` e a precedência municipal > estadual > nacional ainda não estão implementadas.
 
-A consolidação de eventos repetidos pelo `id` e a precedência municipal > estadual > nacional ainda não estão implementadas.
-
-## Formato dos dados
-
-Cada arquivo JSON contém um array de eventos. Um evento tem os dados de exibição em `info` e a regra de cálculo em `date_rule`. O formato completo e as instruções para adicionar eventos estão em [CONTRIBUTING.md](CONTRIBUTING.md).
-
-O JSON usa `month` de `1` a `12` na regra `weekday`; a aplicação converte para o índice interno de `0` a `11`. Após o cálculo, eventos são agrupados em chaves como `m0d1`, correspondentes ao padrão usado nas células do calendário.
+O formato dos eventos e as instruções para adicionar dados estão em [CONTRIBUTING.md](CONTRIBUTING.md).
