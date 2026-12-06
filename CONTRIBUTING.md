@@ -103,4 +103,4 @@ O exemplo representa o segundo domingo de maio.
 3. Confira a sintaxe JSON: aspas duplas nas chaves e strings, vírgulas entre entradas e sem vírgula após a última.
 4. Use os valores documentados para `type` e `date_rule.type`.
 5. Preserve eventos existentes. Eventos distintos na mesma data devem ser objetos separados, com IDs próprios.
-6. Conserve o mesmo ID para o mesmo evento em diferentes abrangências; a consolidação por ID e precedência ainda está em desenvolvimento.
+6. ~~Conserve o mesmo ID para o mesmo evento em diferentes abrangências;~~ a consolidação por ID e precedência ainda está em desenvolvimento.

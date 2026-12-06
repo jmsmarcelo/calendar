@@ -70,13 +70,17 @@ main table > :nth-child(2) > th {
     font-size: 70%;
 }
 
+th {
+    height: 1.1rem;
+}
 
 td {
     position: relative;
+    height: 1.9rem;
     text-align: center;
+    vertical-align: middle;
     border-radius: 5px;
 }
-
 
 .holiday, .optional, .commemorative {
     font-weight: 900;
@@ -219,10 +223,6 @@ td {
     main {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-
-    table {
-        min-height: 150px;
-    }
 }
 
 @media (max-width: 750px) {
@@ -230,8 +230,8 @@ td {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    table {
-        min-height: 200px;
+    td {
+        height: 2.3rem;
     }
 }
 
@@ -239,8 +239,7 @@ td {
     main {
         grid-template-columns: 1fr;
     }
-
-    table {
-        min-height: 250px;
+    td {
+        height: 2.7rem;
     }
 }
