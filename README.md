@@ -1,8 +1,8 @@
-# Calendar BR
+# Calendar
 
 Calendário brasileiro mensal feito com HTML, CSS e JavaScript nativos. O projeto é estático: não usa servidor próprio, API ou banco de dados.
 
-**Acesse o calendário:** [jmsmarcelo.github.io/calendar-br](https://jmsmarcelo.github.io/calendar-br/)
+**Acesse o calendário:** [jmsmarcelo.github.io/calendar](https://jmsmarcelo.github.io/calendar/)
 
 ## Estrutura
 
